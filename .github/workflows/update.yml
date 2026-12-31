@@ -1,0 +1,56 @@
+name: Update dvdnavtex
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-dvdnavtex
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      digest: ${{ steps.check.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/update_formula.py
+
+  verify:
+    needs: discover
+    if: needs.discover.outputs.tag != ''
+    uses: ./.github/workflows/test.yml
+    with:
+      tag: ${{ needs.discover.outputs.tag }}
+      digest: ${{ needs.discover.outputs.digest }}
+
+  publish:
+    needs: [discover, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish the tested pin
+        env:
+          TAG: ${{ needs.discover.outputs.tag }}
+          DIGEST: ${{ needs.discover.outputs.digest }}
+        run: |
+          python3 scripts/update_formula.py --apply "$TAG" "$DIGEST"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update dvdnavtex to $TAG" -- Formula/dvdnavtex.rb
+          git push origin HEAD:main
