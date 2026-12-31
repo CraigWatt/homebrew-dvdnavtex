@@ -1,0 +1,43 @@
+name: Test Homebrew tap
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+      FORMULA: craigwatt/dvdnavtex/dvdnavtex
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the checked-out formula
+        run: |
+          brew tap craigwatt/dvdnavtex "$GITHUB_WORKSPACE"
+          brew install --build-from-source "$FORMULA"
+          brew test "$FORMULA"
+      - uses: actions/checkout@v4
+        with:
+          repository: CraigWatt/bbb_dvd_creator
+          ref: c397dee70c09b28b9e7ced65fa157271fdacf43f
+          path: fixture
+          persist-credentials: false
+      - name: Compare extracted titles with the authored DVD
+        run: |
+          brew install ffmpeg dvdauthor
+          cd "$RUNNER_TEMP"
+          bbb="$GITHUB_WORKSPACE/fixture"
+          "$bbb/bbb_dvd_creator.sh" -q -x "$(brew --prefix "$FORMULA")/bin/dvdnavtex" \
+            "$bbb/bbb_sunflower_1080p_30fps_normal_transcoded.mp4"
+          for i in 1 2 3; do
+            cmp "custom_dvd/VIDEO_TS/VTS_0${i}_1.VOB" .bbb-dvd.*/extracted/title_0"$i".vob
+          done
