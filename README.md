@@ -12,7 +12,9 @@ brew install craigwatt/dvdnavtex/dvdnavtex
 brew test craigwatt/dvdnavtex/dvdnavtex
 ```
 
-Homebrew supplies pkgconf for the build and libdvdread for reading DVD structures. The test checks the installed command's usage and error handling without requiring a disc.
+Run `dvdnavtex --version` to check the installed version and `man dvdnavtex` to read the manual. The formula uses pkgconf at build time and libdvdread at runtime. It installs the [GPL-2.0-or-later software](https://github.com/CraigWatt/dvdnavtex/blob/main/LICENSE) and its manual together.
+
+The formula test checks the manual, help, stable version and invalid input handling without requiring a disc.
 
 ## Extract titles
 
@@ -31,6 +33,8 @@ Expect one file per title, starting with `title_01.vob`. See the [upstream READM
 brew update
 brew upgrade craigwatt/dvdnavtex/dvdnavtex
 ```
+
+If you installed v0.4.0 before the manual was included, the upgrade installs Homebrew revision `0.4.0_1`. The executable still reports `0.4.0`. The updater drops the formula revision when it pins a newer upstream release.
 
 To remove both the executable and this tap:
 

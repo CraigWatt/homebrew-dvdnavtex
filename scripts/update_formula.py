@@ -17,6 +17,10 @@ PIN = re.compile(
 )
 
 
+# A Homebrew revision only applies to the current upstream version.
+REVISION = re.compile(r"^  revision [0-9]+\n", re.MULTILINE)
+
+
 def current(text):
     pins = PIN.findall(text)
     if len(pins) != 1:
@@ -35,6 +39,7 @@ def candidate(text, tag, digest):
         raise ValueError("Refusing to replace the current or a newer version")
     if not re.fullmatch(r"[a-f0-9]{64}", digest):
         raise ValueError("Invalid SHA-256")
+    text = REVISION.sub("", text)
     return PIN.sub(f'  url "{ARCHIVES}{tag}.tar.gz"\n  sha256 "{digest}"', text)
 
 

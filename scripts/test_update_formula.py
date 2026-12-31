@@ -22,7 +22,17 @@ class UpdateTest(unittest.TestCase):
         updated = updater.candidate(self.text, tag, digest)
         self.assertEqual(updater.current(updated), "v0.3.10")
         self.assertIn(digest, updated)
-        self.assertEqual(updater.PIN.sub("", updated), updater.PIN.sub("", self.text))
+        self.assertEqual(updater.PIN.sub("", updated),
+                         updater.PIN.sub("", updater.REVISION.sub("", self.text)))
+
+    def test_revision_only_applies_to_one_release(self):
+        base = updater.REVISION.sub("", self.text)
+        revised = base.replace("  head ", "  revision 2\n  head ")
+        updated = updater.candidate(revised, "v0.4.1", "f" * 64)
+        self.assertEqual(updated, updater.candidate(base, "v0.4.1", "f" * 64))
+        self.assertNotIn("  revision ", updated)
+        self.assertIn('license "GPL-2.0-or-later"', updated)
+        self.assertIn('system "make", "install"', updated)
 
     @patch("update_formula.urllib.request.urlopen")
     def test_skip(self, fetch):
