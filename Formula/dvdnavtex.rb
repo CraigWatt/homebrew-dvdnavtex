@@ -1,10 +1,8 @@
 class Dvdnavtex < Formula
   desc "Extract DVD-Video titles into VOB files and count navigation packets"
   homepage "https://github.com/CraigWatt/dvdnavtex"
-  # Three commits after v0.3.6, which predates the build fix.
-  url "https://github.com/CraigWatt/dvdnavtex/archive/657287561df9f80f6c5865ad646e9904f6b283f1.tar.gz"
-  version "0.3.6.3"
-  sha256 "9400f2b696c3b4369f8382e0d6beefa688f02b1fcddbfc8e97d1c236f959a35f"
+  url "https://github.com/CraigWatt/dvdnavtex/archive/refs/tags/v0.3.7.tar.gz"
+  sha256 "30a7687b82305b1a52cb9a34378e35c4097f335ed83fca9c6e27a0607651707c"
   head "https://github.com/CraigWatt/dvdnavtex.git", branch: "main"
 
   depends_on "pkgconf" => :build
